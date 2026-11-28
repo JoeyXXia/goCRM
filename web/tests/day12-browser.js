@@ -9,6 +9,14 @@ async (page) => {
   }
   try {
     await login(fixture.token)
+    check(await page.evaluate(async () => {
+      if (!document.querySelector('#gva-svg-sprite symbol#lock path')) return false
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+      const use = document.createElementNS('http://www.w3.org/2000/svg', 'use')
+      use.setAttribute('href', '#lock'); svg.append(use); document.body.append(svg)
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      const bounds = use.getBBox(); svg.remove(); return bounds.width > 0 && bounds.height > 0
+    }), 'local SVG sprite is missing or cannot render')
     await page.getByText('当前角色：销售').waitFor()
     await page.getByRole('link', { name: '客户', exact: true }).click()
     const form = page.getByRole('form', { name: '新增客户' })

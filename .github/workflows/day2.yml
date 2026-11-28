@@ -51,4 +51,5 @@ jobs:
           npm ci --no-audit --no-fund
           npm run typecheck
           npm run test:money
+          npm run test:svg
           npm run build
