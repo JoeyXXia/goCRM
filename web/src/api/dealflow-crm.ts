@@ -21,6 +21,14 @@ export interface FollowupPage { list: Followup[]; total: number; page: number; p
 export interface TransferTarget { userId: string; name: string; departmentName: string }
 export interface AuditEvent { id: string; action: string; actorName: string; createdAt: string; fromOwnerId: string; toOwnerId: string }
 
+export interface OpportunityInput { name: string; amountCents: string; expectedCloseDate: string }
+export interface Opportunity extends OpportunityInput {
+  id: string; tenantId: string; customerId: string; stage: string; reason: string
+  version: string; currency: 'CNY'; availableStages: string[]
+}
+export interface OpportunityPage { list: Opportunity[]; total: number; page: number; pageSize: number }
+export interface OpportunityHistory { id: string; version: string; fromStage: string; toStage: string; reason: string; actorName: string; createdAt: string }
+
 /** Reuses GVA authentication and sends an explicit tenant selection on every request. */
 async function crm<T>(tenantId: string, url: string, signal: AbortSignal, method = 'get', data?: unknown, params?: unknown): Promise<T> {
   const config = {
@@ -60,3 +68,13 @@ export const transferCustomer = (tenant: string, id: string, ownerId: string, si
   crm<null>(tenant, '/customers/' + encodeURIComponent(id) + '/transfer', signal, 'post', { ownerId })
 export const listCustomerAudit = (tenant: string, id: string, signal: AbortSignal) =>
   crm<AuditEvent[]>(tenant, '/customers/' + encodeURIComponent(id) + '/audit', signal)
+
+const opportunityPath = (customer: string) => '/customers/' + encodeURIComponent(customer) + '/opportunities'
+export const listOpportunities = (tenant: string, customer: string, search: { page: number; pageSize: number; stage: string; keyword: string }, signal: AbortSignal) =>
+  crm<OpportunityPage>(tenant, opportunityPath(customer), signal, 'get', undefined, search)
+export const createOpportunity = (tenant: string, customer: string, input: OpportunityInput, signal: AbortSignal) =>
+  crm<Opportunity>(tenant, opportunityPath(customer), signal, 'post', input)
+export const transitionOpportunity = (tenant: string, customer: string, id: string, input: { stage: string; reason: string; expectedVersion: string }, signal: AbortSignal) =>
+  crm<null>(tenant, opportunityPath(customer) + '/' + encodeURIComponent(id) + '/transition', signal, 'post', input)
+export const getOpportunityHistory = (tenant: string, customer: string, id: string, signal: AbortSignal) =>
+  crm<OpportunityHistory[]>(tenant, opportunityPath(customer) + '/' + encodeURIComponent(id) + '/history', signal)

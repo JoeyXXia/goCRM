@@ -67,6 +67,8 @@ func TestDay10BrowserFixture(t *testing.T) {
 			return
 		}
 		requireOK(t, db.Where("tenant_id IN ?", ids).Delete(&model.Contact{}).Error)
+		requireOK(t, db.Where("tenant_id IN ?", ids).Delete(&model.OpportunityHistory{}).Error)
+		requireOK(t, db.Where("tenant_id IN ?", ids).Delete(&model.Opportunity{}).Error)
 		requireOK(t, db.Where("tenant_id IN ?", ids).Delete(&model.Followup{}).Error)
 		requireOK(t, db.Where("tenant_id IN ?", ids).Delete(&model.AuditEvent{}).Error)
 		requireOK(t, db.Where("tenant_id IN ?", ids).Delete(&model.Customer{}).Error)
@@ -96,7 +98,7 @@ func TestDay10BrowserFixture(t *testing.T) {
 	}
 	scopeB, err := svc.ResolveTenant(ctx, uint64(users[2].ID), b.ID)
 	requireOK(t, err)
-	if os.Getenv("DEALFLOW_BROWSER_SCENARIO") == "day11" {
+	if scenario := os.Getenv("DEALFLOW_BROWSER_SCENARIO"); scenario == "day11" || scenario == "day12" {
 		scope, err := svc.ResolveTenant(ctx, uint64(users[0].ID), a.ID)
 		requireOK(t, err)
 		department, err := svc.SaveDepartment(ctx, scope, 0, tenant.DepartmentInput{Code: "d11-target", Name: "转移目标团队"})

@@ -7,6 +7,7 @@
       <h2 class="my-3 text-lg font-semibold">{{ customer.name }}</h2>
       <p>业务编号 {{ customer.code }}</p>
       <p class="mb-4">负责人 {{ customer.ownerName }} · 部门 {{ customer.departmentName }}</p>
+      <Opportunities :tenant-id="tenantId" :customer-id="id" :can-update="customer.canUpdate" @changed="load" />
       <form v-if="customer.canUpdate" aria-label="编辑客户" class="grid max-w-xl gap-2" @submit.prevent="saveCustomer">
         <label for="edit-customer-name">客户名称</label><el-input id="edit-customer-name" v-model="draft.name" required maxlength="128" />
         <label for="edit-customer-industry">行业</label><el-input id="edit-customer-industry" v-model="draft.industry" maxlength="64" />
@@ -65,6 +66,7 @@
 import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
+import Opportunities from './opportunities.vue'
 import { createContact, deleteContact, deleteCustomer, getCustomer, listContacts, updateContact, updateCustomer, addFollowup, listFollowups, listTransferTargets, transferCustomer, listCustomerAudit, type FollowupPage, type TransferTarget, type AuditEvent, type Contact, type CustomerDetail } from '@/api/dealflow-crm'
 import { useDealflowSession } from '@/pinia/modules/dealflow-session'
 const props = defineProps<{ tenantId: string }>()
@@ -147,7 +149,7 @@ async function removeCustomer() {
   finally { if (!request.signal.aborted) saving.value = false }
 }
 function localDate(value: string) { const d = new Date(value); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16) }
-function auditLabel(action: string) { return ({ 'customer.create': '创建客户', 'customer.update': '更新客户', 'customer.delete': '删除客户', 'customer.transfer': '转移负责人', 'contact.create': '新增联系人', 'contact.update': '更新联系人', 'contact.delete': '删除联系人', 'followup.create': '新增跟进' } as Record<string, string>)[action] || action }
+function auditLabel(action: string) { return ({ 'customer.create': '创建客户', 'customer.update': '更新客户', 'customer.delete': '删除客户', 'customer.transfer': '转移负责人', 'contact.create': '新增联系人', 'contact.update': '更新联系人', 'contact.delete': '删除联系人', 'followup.create': '新增跟进', 'opportunity.create': '创建商机', 'opportunity.transition': '商机阶段变更' } as Record<string, string>)[action] || action }
 async function historyPage(page: number) { history.value.page = page; await load() }
 async function saveFollowup() {
   if (!customer.value?.canUpdate) return

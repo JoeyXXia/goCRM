@@ -7,6 +7,7 @@
     "serve": "node openDocument.js && vite --host --mode development",
     "build": "vite build --mode production",
     "typecheck": "tsc -p tsconfig.day2.json && tsc -p tsconfig.day6.json",
+    "test:money": "node --experimental-strip-types tests/day12-money.mjs",
     "limit-build": "npm install increase-memory-limit-fixbug cross-env -g && npm run fix-memory-limit && node ./limit && npm run build",
     "preview": "vite preview --host --mode development",
     "fix-memory-limit": "cross-env LIMIT=4096 increase-memory-limit"

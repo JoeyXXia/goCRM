@@ -9,6 +9,8 @@
 
 ## Done
 
+- [Day 12 商机管道](done/dealflow-day12.md)
+
 - [Day 11 跟进、转移与审计](done/dealflow-day11.md)
 
 - [Day 10 客户与联系人](done/dealflow-day10.md)

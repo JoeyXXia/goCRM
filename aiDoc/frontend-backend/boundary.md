@@ -58,6 +58,14 @@
 - 联系人详情、列表、批量查询返回 ContactView（增加 masked:boolean）。无该客户 update 权限时电话邮箱脱敏，前端不得将 masked 记录作为编辑初值。创建联系人仍返回原 Contact 结构，创建者已经具有 update 权限。自由文本内容不自动识别脱敏。
 - 前端输入和显示跟进时间使用浏览器本地时区，通过 ISO 字符串传输；只追加历史，不提供修改历史、审计导出或跨客户全局审计搜索。
 
+## Day 12 商机管道
+
+- 访问根为 `/dealflow/customers/:id/opportunities`：GET接收page/pageSize/stage/keyword（默认1/20，最大100，稳定id倒序），POST只接受name、amountCents、expectedCloseDate。ID及version使用十进制字符串；响应金额是字符串整数分，currency固定CNY，范围1–999999999999分。日期为有效1000–9999年YYYY-MM-DD。
+- 商机不复制owner_id/department_id，所有读取与阶段历史使用当前父客户read权限，创建和转换使用当前客户update权限。客户转移后后续请求自动按新归属判断。已有商机的客户删除409。
+- 创建固定qualified、version=1并追加创建历史。POST `.../:opportunityId/transition` 接收stage、reason、expectedVersion（字符串）；qualified→proposal/lost，proposal→negotiation/lost，negotiation→won/lost，won/lost为终态。终态原因必填1–512字，其余可选。非法转换/旧版本409，无写入。赢单不创建合同、订单或回款。
+- GET `.../:opportunityId/history` 返回版本升序历史数组，含actorName/fromStage/toStage/reason/createdAt/version；最长正常路径4条。商机及历史必须匹配URL中的当前客户与租户。创建、转换、阶段历史及固定字段审计同事务。列表availableStages根据该客户当前update能力返回允许目标；只读为空。
+- 页面位于客户详情的商机表格，金额在元字符串与分字符串间精确换算，不使用浮点乘除。创建后基础字段不可编辑；没有重开、删除、跨客户总看板或幂等创建键。
+
 ## 变更规则
 
 - 涉及破坏性接口调整时，要先写清楚变更范围
