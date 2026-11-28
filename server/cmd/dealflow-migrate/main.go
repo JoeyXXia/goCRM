@@ -88,7 +88,10 @@ func migrate(ctx context.Context, db *sql.DB, includeTenants bool) error {
 		if err := migrateCustomers(ctx, conn); err != nil {
 			return err
 		}
-		return migrateCustomerActivity(ctx, conn)
+		if err := migrateCustomerActivity(ctx, conn); err != nil {
+			return err
+		}
+		return migrateOpportunities(ctx, conn)
 	}
 	return nil
 }
@@ -158,5 +161,6 @@ func main() {
 		fmt.Println("Migration 004 verified")
 		fmt.Println("Migration 005 verified")
 		fmt.Println("Migration 006 verified")
+		fmt.Println("Migration 007 verified")
 	}
 }
