@@ -307,6 +307,12 @@ func (s *Service) DeleteCustomer(ctx context.Context, scope TenantContext, id ui
 		if count != 0 {
 			return ErrCustomerHasHistory
 		}
+		if err := svc.db.Model(&model.Opportunity{}).Where("tenant_id = ? AND customer_id = ?", row.TenantID, row.ID).Count(&count).Error; err != nil {
+			return err
+		}
+		if count != 0 {
+			return ErrCustomerHasOpportunities
+		}
 		if err := svc.db.Where("tenant_id = ? AND id = ?", row.TenantID, row.ID).Delete(&model.Customer{}).Error; err != nil {
 			return err
 		}

@@ -499,6 +499,10 @@ func TestDay4And5AccessIsolation(t *testing.T) {
 		verifyCustomerActivity(t, activityFixture{db: tx, ctx: ctx, enterprise: tenantA, foreign: tenantB, department: deptA,
 			admin: userA, oldOwner: userB, adminToken: tokenA, oldToken: tokenB, call: call})
 	})
+	t.Run("day12_opportunities", func(t *testing.T) {
+		verifyOpportunities(t, activityFixture{db: tx, ctx: ctx, enterprise: tenantA, foreign: tenantB, department: deptA,
+			admin: userA, oldOwner: userB, adminToken: tokenA, oldToken: tokenB, call: call})
+	})
 	t.Run("recheck_membership_tenant_and_user_status", func(t *testing.T) {
 		membership := tx.Model(&model.Membership{}).Where("tenant_id = ? AND user_id = ?", tenantA.ID, userA.ID)
 		checkWorkspaces := func(want ...tenant.Workspace) {

@@ -214,6 +214,12 @@ func failService(c *gin.Context, err error) {
 		return
 	}
 	switch {
+	case errors.Is(err, service.ErrOpportunityNotFound):
+		fail(c, http.StatusNotFound, "商机不存在")
+	case errors.Is(err, service.ErrOpportunityConflict):
+		fail(c, http.StatusConflict, "阶段转换不允许或版本已变化，请刷新后重试")
+	case errors.Is(err, service.ErrCustomerHasOpportunities):
+		fail(c, http.StatusConflict, "客户已有商机，保留客户及历史")
 	case errors.Is(err, service.ErrCustomerHasHistory):
 		fail(c, http.StatusConflict, "客户已有跟进记录，保留客户及历史")
 	case errors.Is(err, service.ErrCRMInput):

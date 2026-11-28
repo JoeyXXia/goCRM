@@ -1,4 +1,109 @@
 definitions:
+  tenant.OpportunityView:
+    properties:
+      amountCents:
+        example: ""
+        type: string
+      availableStages:
+        items:
+          type: string
+        type: array
+      createdAt:
+        type: string
+      currency:
+        type: string
+      customerId:
+        example: ""
+        type: string
+      expectedCloseDate:
+        type: string
+      id:
+        example: ""
+        type: string
+      name:
+        type: string
+      reason:
+        type: string
+      stage:
+        type: string
+      tenantId:
+        example: ""
+        type: string
+      version:
+        example: ""
+        type: string
+    type: object
+  tenant.OpportunityTransitionInput:
+    properties:
+      expectedVersion:
+        example: ""
+        type: string
+      reason:
+        maxLength: 512
+        type: string
+      stage:
+        type: string
+    required:
+    - expectedVersion
+    - stage
+    type: object
+  tenant.OpportunityPage:
+    properties:
+      list:
+        items:
+          $ref: '#/definitions/tenant.OpportunityView'
+        type: array
+      page:
+        type: integer
+      pageSize:
+        type: integer
+      total:
+        type: integer
+    type: object
+  tenant.OpportunityInput:
+    properties:
+      amountCents:
+        example: "12345"
+        type: string
+      expectedCloseDate:
+        example: "2026-12-31"
+        type: string
+      name:
+        maxLength: 128
+        type: string
+    required:
+    - amountCents
+    - expectedCloseDate
+    - name
+    type: object
+  tenant.OpportunityHistoryView:
+    properties:
+      actorId:
+        example: ""
+        type: string
+      actorName:
+        type: string
+      createdAt:
+        type: string
+      fromStage:
+        type: string
+      id:
+        example: ""
+        type: string
+      opportunityId:
+        example: ""
+        type: string
+      reason:
+        type: string
+      tenantId:
+        example: ""
+        type: string
+      toStage:
+        type: string
+      version:
+        example: ""
+        type: string
+    type: object
   tenant.TransferTarget:
     properties:
       departmentId:
@@ -2345,6 +2450,248 @@ info:
   title: Gin-Vue-Admin Swagger API接口文档
   version: v2.7.9-beta
 paths:
+  /dealflow/customers/{id}/opportunities/{opportunityId}/transition:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 当前租户 ID
+        in: header
+        name: X-Tenant-ID
+        required: true
+        type: string
+      - description: 客户 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 商机 ID
+        in: path
+        name: opportunityId
+        required: true
+        type: string
+      - description: expectedVersion为字符串；qualified到proposal/lost，proposal到negotiation/lost，negotiation到won/lost；终态不可重开
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/tenant.OpportunityTransitionInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 推进商机阶段；终态需要原因；旧版本或非法转换返回409
+      tags:
+      - DealFlow CRM
+  /dealflow/customers/{id}/opportunities/{opportunityId}/history:
+    get:
+      parameters:
+      - description: 当前租户 ID
+        in: header
+        name: X-Tenant-ID
+        required: true
+        type: string
+      - description: 客户 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 商机 ID
+        in: path
+        name: opportunityId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/tenant.OpportunityHistoryView'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 查询商机阶段历史（创建及所有转换，按版本升序）
+      tags:
+      - DealFlow CRM
+  /dealflow/customers/{id}/opportunities:
+    get:
+      parameters:
+      - description: 当前租户 ID
+        in: header
+        name: X-Tenant-ID
+        required: true
+        type: string
+      - description: 客户 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 默认1
+        in: query
+        name: page
+        type: integer
+      - description: 默认20，最大100
+        in: query
+        name: pageSize
+        type: integer
+      - description: qualified/proposal/negotiation/won/lost
+        in: query
+        name: stage
+        type: string
+      - description: 商机名称包含，最多128字符
+        in: query
+        name: keyword
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/tenant.OpportunityPage'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 分页查询客户商机，归属继承客户
+      tags:
+      - DealFlow CRM
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 当前租户 ID
+        in: header
+        name: X-Tenant-ID
+        required: true
+        type: string
+      - description: 客户 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 预计关闭日 YYYY-MM-DD，创建阶段固定qualified
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/tenant.OpportunityInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/tenant.OpportunityView'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 创建客户商机，金额为1至999999999999分的十进制字符串，仅CNY
+      tags:
+      - DealFlow CRM
   /dealflow/customers/{id}/transfer-targets:
     get:
       parameters:
